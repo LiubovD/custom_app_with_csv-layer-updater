@@ -201,7 +201,7 @@ async function start(){
  $('login').disabled=true;
  status('Opening Wampanoag Sacred Sites…');
  try{
-  const map=new WebMap({portalItem:{:webmap,portal:{url:portal}}});
+  const map=new WebMap({ portalItem: { id: webmapId, portal: { url: portal } } });
   await map.load();
   const candidates=map.allLayers.toArray().filter(l=>l.type==='feature');
   await Promise.allSettled(candidates.map(l=>l.load()));
