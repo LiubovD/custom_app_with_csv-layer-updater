@@ -3,17 +3,18 @@ const $=id=>document.getElementById(id), status=text=>{$('status').textContent=t
 function panel(id,open){$(id).hidden=!open;document.querySelector(`[data-panel="${id}"]`).setAttribute('aria-expanded',String(open));}
 document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>{const open=$(b.dataset.panel).hidden;document.querySelectorAll('[data-panel]').forEach(x=>panel(x.dataset.panel,false));panel(b.dataset.panel,open);});
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{panel(b.dataset.close,false);document.querySelector(`[data-panel="${b.dataset.close}"]`).focus();});
-const modules=['Map','views/MapView','layers/FeatureLayer','Graphic','geometry/Point','geometry/operators/projectOperator','identity/OAuthInfo','identity/IdentityManager','widgets/BasemapGallery','widgets/Legend','widgets/Search','widgets/Home','widgets/Print'];
+const modules=['Map','WebMap','views/MapView','layers/FeatureLayer','Graphic','geometry/Point','geometry/operators/projectOperator','identity/OAuthInfo','identity/IdentityManager','widgets/BasemapGallery','widgets/Legend','widgets/Search','widgets/Home','widgets/Print'];
 try{
-const [ArcGISMap,MapView,FeatureLayer,Graphic,Point,project,OAuthInfo,identity,BasemapGallery,Legend,Search,Home,Print]=await new Promise((resolve,reject)=>window.require(modules.map(x=>'esri/'+x),(...args)=>resolve(args),reject));
+const [ArcGISMap,WebMap,MapView,FeatureLayer,Graphic,Point,project,OAuthInfo,identity,BasemapGallery,Legend,Search,Home,Print]=await new Promise((resolve,reject)=>window.require(modules.map(x=>'esri/'+x),(...args)=>resolve(args),reject));
 const response = await fetch('./settings.json', {cache:'no-store'});
 if (!response.ok) throw Error('Could not load RI viewer settings.');
-const {portal, clientId, layerUrl, printServiceUrl} = await response.json();
-const targetUrl = layerUrl.trim().replace(/\/$/, '');
-if (!/^https:\/\/[^?#]+\/FeatureServer\/\d+$/i.test(targetUrl)) {
+const {portal, clientId, webMapId, layerUrl, printServiceUrl} = await response.json();
+let targetUrl = layerUrl.trim().replace(/\/$/, '');
+if (targetUrl && !/^https:\/\/[^?#]+\/FeatureServer\/\d+$/i.test(targetUrl)) {
   $('login').disabled = true;
-  throw Error('Awaiting the Rhode Island layer. Set layerUrl in settings.json to the published point layer URL (FeatureServer/0 or its layer number).');
+  throw Error('Set layerUrl to a numbered Rhode Island FeatureServer layer URL.');
 }
+if (!targetUrl && !webMapId) throw Error('Set webMapId in settings.json to your Rhode Island web map item ID.');
 identity.registerOAuthInfos([new OAuthInfo({appId:clientId,portalUrl:portal,popup:false,flowType:'auto'})]);
 let layer,view,displayLayer,baseWhere='',table,plan,busy=false,report={},mapping={},timer,started=false,categoryField;
 
@@ -40,11 +41,30 @@ async function refreshCategories(){
  $('reset').disabled=false;
  await applyFilters();
 }
+function serviceLayerUrl(candidate) {
+ const url = candidate.url.replace(/\/$/, '');
+ return /\/\d+$/.test(url) ? url : url + '/' + candidate.layerId;
+}
 async function start(){if(started)return;started=true;status('Loading your map…');try{
+ let map;
+ if (webMapId) {
+   map = new WebMap({portalItem:{id:webMapId, portal:{url:portal}}});
+   await map.loadAll();
+   const candidates = map.allLayers.filter(candidate => {
+     if (candidate.type !== 'feature' || candidate.geometryType !== 'point' || !candidate.url) return false;
+     const url = serviceLayerUrl(candidate);
+     return targetUrl ? url.toLowerCase() === targetUrl.toLowerCase()
+       : /\/FeatureServer\/\d+$/i.test(url) && candidate.fields.some(field => field.name.toLowerCase() === 'category');
+   });
+   if (candidates.length !== 1) throw Error('Set layerUrl in settings.json to the exact Rhode Island point layer in this web map.');
+   displayLayer = candidates.getItemAt(0);
+   targetUrl = serviceLayerUrl(displayLayer);
+ } else {
+   displayLayer = new FeatureLayer({url:targetUrl,title:'Rhode Island Sacred Sites'});
+   map = new ArcGISMap({basemap:'topo-vector',layers:[displayLayer]});
+ }
  await connectTarget();
- displayLayer=new FeatureLayer({url:targetUrl,title:'Rhode Island Sacred Sites'});
- const map=new ArcGISMap({basemap:'topo-vector',layers:[displayLayer]});
- view=new MapView({container:'map',map,center:[-71.5,41.68],zoom:9});
+ view = new MapView({container:'map',map,...(webMapId ? {} : {center:[-71.5,41.68],zoom:9})});
  await Promise.all([view.when(),displayLayer.load()]);
  baseWhere=displayLayer.definitionExpression||'';
  categoryField=displayLayer.fields.find(f=>f.name.toLowerCase()==='category');
@@ -72,3 +92,4 @@ $('save').onclick=()=>run(async()=>{const pending=plan;if(!pending||!$('confirm'
 $('download').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='csv-import-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 try{await identity.checkSignInStatus(portal+'/sharing');await start();}catch{status('Sign in with your organization account to begin.');}
 }catch(e){status(e.message||String(e));$('import-status').textContent=e.message||String(e);}
+

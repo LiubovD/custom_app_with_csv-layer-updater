@@ -1,7 +1,21 @@
-# Rhode Island Sacred Sites
+# Rhode Island Sacred Sites Viewer
 
-Place the standalone-ri folder beside standalone in the GitHub Pages repository. After publishing the Rhode Island hosted point layer, paste its HTTPS REST URL (including /FeatureServer/0 or the correct sublayer number) into layerUrl in settings.json. The same layer supplies the map, category choices, popups, duplicate checks and new point destination. The header and map tools follow the standalone viewer.
+The Mashpee Wampanoag Tribe’s Rhode Island Sacred Sites Viewer is an interactive map of documented sacred places and archaeological sites in Rhode Island. Use it to explore sites by category, read about a place, and consult the sources listed in its record.
 
-Register https://liubovd.github.io/custom_app_with_csv-layer-updater/standalone-ri/ as an allowed redirect URI for the ArcGIS OAuth application in settings.json. Share the layer with the intended users and enable adding features for editors. Open the viewer at that URL and sign in. An empty layer opens over Rhode Island.
+## Explore the map
 
-For the existing workbook, export the RI sites worksheet as CSV UTF-8. Import CSV requires id, name, latitude and longitude and accepts optional site attributes. Coordinates must be WGS84 decimal degrees. Rows with missing or invalid coordinates are reported during preview. Category filtering is available when the service contains a category field. Review the preview and confirm before adding points.
+1. Open the viewer and select **Sign in with ArcGIS**. Use an organizational account with access to the Rhode Island sites layer.
+2. Zoom to an area of interest. To explore one type of site, open **Filters** and choose a **Category**. Select **Reset filters** to show all categories again.
+3. Select a point to read the available site details. Check the **coordinate basis** and **location notes** when interpreting its position. Some points mark an approximate location or represent a larger documented area.
+
+Open **Legend** to see what the map symbols mean, **Basemaps** to change the background, or **Print** to create a copy of the current map view.
+
+If the viewer displays **Awaiting the Rhode Island layer**, the dataset has yet to be connected.
+
+## Add sites from a CSV
+
+Users with editing access can add new site records through **Import CSV**.
+
+1. Prepare a CSV with the columns `id`, `name`, `latitude`, and `longitude` in any order. Give each site a unique ID and use WGS84 decimal degrees for its coordinates.
+2. Choose your file and select **Validate and preview**. The preview identifies new sites, skips IDs already in the layer, and flags rows that need corrections.
+3. Review the results, check the confirmation box, and select **Add new points** to save the valid new records.
