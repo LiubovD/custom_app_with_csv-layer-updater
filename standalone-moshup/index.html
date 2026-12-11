@@ -163,7 +163,7 @@ try{
 const [WebMap,MapView,FeatureLayer,Graphic,Point,project,OAuthInfo,identity,BasemapGallery,Legend,Search,Home,Print]=await new Promise((resolve,reject)=>window.require(modules.map(x=>'esri/'+x),(...args)=>resolve(args),reject));
 if(!window.require)throw Error('Check your connection and reload.');
 const response=await fetch('../cdn/7/config.json');if(!response.ok)throw Error('Could not load app configuration.');const config=await response.json();
-const portal=config.attributes.portalUrl,clientId="0yoebkdCWlXE8NU6",webmapId='aea6a7a07c73480f8052f145cc3bd2eb';
+const portal=config.attributes.portalUrl,clientId="0yoebkdCWlXE8NU6",webmapId='b655fb426fc14898bf04a2817f936d79';
 let targetUrl='https://services3.arcgis.com/zrjd7IdrONctjbYR/arcgis/rest/services/wampanoag_places_agol_coordinates/FeatureServer/0';
 const previousTarget=Object.values(config.widgets).find(w=>w.uri==='widgets/csv-layer-updater/')?.config.layerUrl;
 if(!clientId)throw Error('Configure the AGOL Client ID in cdn/7/config.json.');
