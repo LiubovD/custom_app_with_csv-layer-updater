@@ -141,7 +141,6 @@ h1 span{text-wrap:balance}
 </div></section></div>
 <main id="map" aria-label="Moshup sites map"></main>
 <nav aria-label="Map tools"><button data-panel="filters" aria-controls="filters" aria-expanded="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 18h10m4 0h4M3 12h12m4 0h2 M7 4h4v4H7zM15 10h4v4h-4zM13 16h4v4h-4z"/></svg>Filters</button><button data-panel="basemaps" aria-controls="basemaps" aria-expanded="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15m6-12v15"/></svg>Basemaps</button><button data-panel="legend" aria-controls="legend" aria-expanded="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h5v5H3z M3 16h5v5H3z M12 5h9m-9 7h9m-9 7h9M3 12h5"/></svg>Legend</button><button data-panel="print" aria-controls="print" aria-expanded="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/></svg>Print</button><button data-panel="importer" aria-controls="importer" aria-expanded="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6"/></svg>Import CSV</button><button data-panel="about" aria-controls="about" aria-expanded="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 11v6m0-10v.5"/></svg>About</button></nav>
-<section class="panel" id="filters"><div class="heading"><h2>Explore sites</h2><button data-close="filters" aria-label="Collapse filters">×</button></div><label>Category<select id="category" disabled><option value="">All categories</option></select></label><p id="filter-note">Only sites marked “yes” in Moshup_site are shown.</p><button id="reset" disabled>Reset filters</button></section>
 <section class="panel" id="basemaps" hidden><div class="heading"><h2>Basemaps</h2><button data-close="basemaps" aria-label="Collapse basemaps">×</button></div><div id="basemap-content"></div></section>
 <section class="panel" id="legend" hidden><div class="heading"><h2>Legend</h2><button data-close="legend" aria-label="Collapse legend">×</button></div><div id="legend-content"></div></section>
 <section class="panel" id="print" hidden><div class="heading"><h2>Print map</h2><button data-close="print" aria-label="Collapse print">×</button></div><div id="print-content"></div></section>
@@ -238,7 +237,7 @@ async function start(){
   $('reset').onclick=()=>{$('category').value='';$('category').onchange();};
   document.body.append($('status'));
   document.body.classList.add('ready');
-  $('brand').textContent='Moshup’s Bridge & Associated Cultural Landscapes';
+  $('brand').textContent="Moshup's Landmarks";
   $('dept').textContent='Mashpee Wampanoag Tribe · THPD';
   $('secure').textContent='Signed in';
   if(matchMedia('(max-width:850px)').matches)panel('filters',false);
